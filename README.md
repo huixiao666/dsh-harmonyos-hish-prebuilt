@@ -19,12 +19,15 @@ dsh-harmonyos-hish-prebuilt
 在 HiSH 环境下运行 dsh：
 
 · 绝对不要尝试 dsh web 和 dsh tui。因为纯软件模拟的 V8 引擎无法处理复杂的网络渲染和 TUI 动画，会直接触发 Segmentation fault 崩溃或死循环。
+
 · 唯一稳定的用法：请直接在终端使用 dsh headless "你的问题"，实测极其稳定，响应完美。
 
 🧐 为什么只需这一个文件？
 
 npm install 安装 dsh 时，会下载几百个包，其中 99% 都是纯 JavaScript 代码，几秒钟就下完了。
+
 唯独 koffi 这个包，它是用 C++ 写的原生模块，官方仓库里没有 Alpine (musl) ARM64 版本的“现成货”。
+
 所以 npm 会卡住，强行调用 g++ 和 make 在本地从头编译。在你的纯模拟虚拟机里，这一编译就是 4 个小时。
 
 
@@ -40,4 +43,5 @@ npm install 安装 dsh 时，会下载几百个包，其中 99% 都是纯 JavaSc
 · 方法 A（最稳妥）：先用 npm install -g @deepseek-ai/dsh@latest --ignore-scripts 强行跳过所有编译脚本。装完后，把你下载的 koffi.node 手动丢进指定目录：
   /usr/local/lib/node_modules/@deepseek-ai/dsh/node_modules/@koromix/koffi-linux-arm64/musl_arm64/
   （如果目录不存在，自己 mkdir -p 建一下）。
+
 · 方法 B（适合头铁玩家）：正常跑 npm install，等它卡在 koffi 编译不动的时候，按 Ctrl+C 强行中断，然后把你下载的文件覆盖到上面那个路径里，最后再跑一次 npm install，它会发现编译产物已存在，直接跳过。
